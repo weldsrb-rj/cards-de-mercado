@@ -189,13 +189,7 @@ function render(){
  $('alertsSec').innerHTML=alerts.length?`<h2 class="cond" style="margin-top:22px">Alertas de preço <span class="badge red">${alerts.length} altas</span></h2>
   <p class="sub">Subiram 15% ou mais em relação ao mês passado.</p>`+alerts.map(a=>`<div class="item" style="outline:2px solid var(--price)"><div class="grow"><div class="name">${esc(a.name)}</div>
   <div class="meta">${fmt(a.oldCents)} em ${dBR(a.oldDate)} → ${fmt(a.newCents)} em ${dBR(a.newDate)}</div></div><span class="badge red">▲ ${a.pct}%</span></div>`).join(''):'';
- $('exampleBox').innerHTML=(!prods.length&&!S.hideExample)?`<div class="card example"><div class="coffee">CAFÉ<br>PILÃO<br><small>500g</small></div>
-  <div class="grow"><span class="badge">EXEMPLO</span><div class="name" style="font-size:1.3rem">Café Pilão Cafeteria Especialidades 500g</div>
-  <div class="price cond">R$ 33,98</div><div class="meta">Supermercados Mundial (RJ) · folheto válido até 31/12/2026 · preço pesquisado em 30/12/2026.
-  <a href="https://brcatalogos.com.br/supermercados-mundial/ofertas-rj-rio-de-janeiro" target="_blank" rel="noopener">Ver folheto (fonte)</a></div>
-  <p class="meta">Preço real de referência, só pra mostrar como fica o card — não entra nas tuas contas.</p>
-  <button class="smallbtn" id="hideEx" style="background:var(--alt)">Esconder exemplo</button></div></div>`:'';
- if($('hideEx'))$('hideEx').onclick=()=>{S.hideExample=true;save();render()};
+ $('exampleBox').innerHTML='';
  // cards
  let list=prods.filter(p=>norm(p.name).includes(norm($('search').value)));
  const sort=$('sort').value;
