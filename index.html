@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cards de Mercado</title>
+<meta name="description" content="Lista, cards e histórico de preços do mercado.">
+<style>
+:root{--bg:#f4f7f2;--surface:#fff;--alt:#eef4ec;--text:#14231b;--dim:#5c6f63;--border:#dce6dc;--accent:#0b6e4f;--tag:#ffc400;--ontag:#231a00;--price:#d7263d;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--surface:#16211a;--alt:#1c2b21;--text:#edf4ee;--dim:#9db3a4;--border:#2a3d30;--accent:#2fbf8f;--price:#ff5d73}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1152px;margin:auto;padding:12px 16px 48px}.cond{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;font-weight:700}
+input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
+.ticket{position:sticky;top:12px;z-index:20;background:var(--tag);color:var(--ontag);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px #0003}
+.ticket.warn{outline:4px solid #d97706}.ticket.over{outline:4px solid var(--price)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tright{border-left:2px dashed #231a0055;padding-left:12px;text-align:right}
+.label{font-size:.78rem;font-weight:800;letter-spacing:.06em}.big{font-size:clamp(1.65rem,6vw,3rem);font-weight:700;line-height:1.05}
+.smallbtn{background:#0002;color:inherit;padding:5px 10px;font-size:.85rem}.smallbtn:disabled{opacity:.45;cursor:default}
+.bar{height:12px;background:#fff9;border-radius:99px;overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--alt);border:1px solid var(--border);border-radius:14px;padding:4px;margin:16px 0 10px}
+.mode button{background:transparent;color:var(--dim);padding:10px}.mode button.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px #0003}
+.mode small{display:block;font-weight:500}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.act{min-height:96px;background:var(--surface);color:var(--text);border:1px solid var(--border);font-size:1.45rem}
+.act.voice{background:var(--accent);color:#fff}.act small{display:block;font-family:Barlow,system-ui;font-size:.85rem;font-weight:500;opacity:.85}
+.act svg{width:34px;height:34px;display:block;margin:0 auto 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.chip{background:var(--surface);color:var(--dim);border:1px solid var(--border);border-radius:99px}
+.chip.on{background:var(--accent);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}nav a{background:var(--surface);color:var(--accent);text-decoration:none;font-weight:700;font-size:1.15rem;padding:8px 16px;border-radius:99px;border:1px solid var(--border);box-shadow:0 1px 4px #0001}
+section{scroll-margin-top:190px;padding-top:28px}h2{font-size:1.9rem;margin:0 0 4px}.sub{color:var(--dim);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.badge{display:inline-block;background:var(--tag);color:var(--ontag);border-radius:99px;padding:2px 10px;font-weight:800;font-size:.85rem}
+.badge.green{background:var(--accent);color:#fff}.badge.red{background:var(--price);color:#fff}
+.row{display:flex;gap:10px}.row input{flex:1}.primary{background:var(--accent);color:#fff}
+.item{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin:8px 0}
+.item.done{background:var(--alt);outline:2px solid var(--accent)}.item.done .name{color:var(--accent);text-decoration:line-through}
+.check{width:44px;height:44px;flex:0 0 44px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-size:1.4rem}
+.done .check{background:var(--accent);color:#fff}.thumb{width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:var(--alt);display:grid;place-items:center;font-weight:800;color:var(--accent);font-size:1.3rem}
+.done .thumb{opacity:.5}.grow{flex:1;min-width:0}.name{font-size:1.1rem;font-weight:700}.meta{color:var(--dim);font-size:.9rem}
+.step{display:flex;align-items:center;gap:6px}.step button{width:36px;height:36px;padding:0;background:var(--alt);color:var(--text)}
+.x{background:transparent;color:var(--dim);font-size:1.2rem;padding:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi .v{font-size:2.3rem;font-weight:700;line-height:1.1}
+.panel{background:var(--accent);color:#fff;border-radius:var(--radius);padding:20px;margin-top:12px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.panel .total{font-size:clamp(3rem,10vw,4.5rem);font-weight:700;line-height:1}
+.chart{display:flex;align-items:end;gap:8px;height:150px;background:var(--surface);border-radius:10px;padding:12px;margin-top:14px;width:100%}
+.chart div{flex:1;text-align:center;color:var(--dim);font-size:.8rem}.chart i{display:block;background:var(--accent);border-radius:6px 6px 0 0;margin:auto;width:70%}
+.chart .cur i{background:var(--tag)}
+.example{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}.coffee{width:128px;height:160px;background:linear-gradient(160deg,#3b2314,#7a4a21);border-radius:10px;color:#fff;display:grid;place-items:center;text-align:center;padding:10px;font-weight:800}
+.price{color:var(--price);font-size:2.3rem;font-weight:700;line-height:1.1}
+.grid{display:grid;gap:12px}@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.pcard .photo{height:144px;background:var(--alt);border-radius:10px;display:grid;place-items:center;font-size:3rem;font-weight:800;color:var(--accent)}
+.hist{border-top:2px dashed var(--border);margin-top:10px;padding-top:8px}.hist div{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;padding:2px 0}
+.sugg{outline:2px solid var(--tag)}
+.alert{background:var(--price);color:#fff;border-radius:var(--radius);padding:14px 16px;margin:14px 0;box-shadow:0 6px 18px #0003}
+.alert button{background:#fff3;color:#fff;float:right}
+details{margin-top:26px}summary{font-size:1.5rem;font-weight:700;cursor:pointer}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}@media(min-width:700px){.form{grid-template-columns:repeat(3,1fr)}}
+.form label{font-size:.9rem;color:var(--dim);font-weight:700}.form .wide{grid-column:1/-1}
+.note{color:var(--dim);font-size:.85rem;text-align:center;margin-top:28px}
+.logo{display:inline-grid;place-items:center;min-width:72px;height:44px;padding:0 10px;background:#fff;color:#0b6e4f;border:1px solid var(--border);border-radius:8px;font-weight:900}
+</style></head><body><main>
+<div class="ticket" id="ticketBox"><div class="tgrid">
+<div><div class="label">TICKET FIXO</div><div class="big cond" id="ticketVal">R$ 1.200,00</div><button class="smallbtn" id="editTicket">Editar ticket</button></div>
+<div class="tright"><div class="label">ACUMULADO ↑</div><div class="big cond" id="accVal">R$ 0,00</div><button class="smallbtn" id="resetAcc">Zerar acumulado</button></div></div>
+<div class="bar"><i id="barFill"></i></div><strong id="ticketMsg"></strong></div>
+
+<div class="mode"><button id="modeList" class="on">Botar na lista<small>estilo Alexa, sem preço</small></button>
+<button id="modeBuy">Peguei no mercado<small>item com preço</small></button></div>
+<div class="actions">
+<button class="act voice cond" id="voiceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="voiceLabel">Falar pra lista</span><small id="voiceSub">“adiciona leite, ovos e café”</small></button>
+<button class="act cond" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto da notinha<small>lê os itens da nota pra revisão</small></button>
+</div><input type="file" id="photoInput" accept="image/*" hidden>
+<div class="chips"><strong id="whoLabel">Quem pediu:</strong>
+<button class="chip on" data-who="">Não marcar</button><button class="chip" data-who="Welligton">Welligton</button><button class="chip" data-who="Hosana">Hosana</button></div>
+<nav class="cond"><a href="#lista">Lista</a><a href="#resumo">Resumo do mês</a><a href="#cards">Cards</a><a href="#compras">Compras</a></nav>
+<div id="alertBox"></div>
+
+<section id="lista"><h2 class="cond">Lista de compras <span id="listBadge"></span></h2>
+<p class="sub">Fala no botão ou escreve aqui. Item já pego fica na lista, com check e letra verde riscada — não sai.</p>
+<div id="listBox"></div>
+<div class="row" style="margin-top:10px"><input id="listInput" placeholder="Ou escreve aqui: leite"><button class="primary" id="addList">Botar na lista</button></div>
+<p class="meta" id="estimate"></p><button id="clearChecked" class="primary" hidden>Limpar os já pegos</button></section>
+
+<section id="suggSec" hidden><h2 class="cond">Antes de sair de casa</h2>
+<p class="sub">Você costuma levar todo mês e não entrou na lista — confere se não vai faltar.</p><div id="suggBox" class="grid"></div></section>
+
+<section id="resumo"><h2 class="cond">Resumo do mês</h2><p class="sub" id="monthSub"></p>
+<div class="kpis">
+<div class="card kpi"><div class="label">GASTO NO MÊS</div><div class="v cond" id="kSpend">R$ 0,00</div><div class="meta" id="kSpendSub"></div></div>
+<div class="card kpi"><div class="label">FALTA PEGAR</div><div class="v cond" id="kMissing">0</div><div class="meta" id="kMissingSub"></div></div>
+<div class="card kpi"><div class="label">COMPRAS NO MÊS</div><div class="v cond" id="kPurchases">0</div><div class="meta" id="kCardsSub"></div></div>
+<div class="card kpi"><div class="label">ALERTAS DE PREÇO</div><div class="v cond" id="kAlerts">0</div><div class="meta">altas de 15%+ vs. mês passado</div></div></div>
+<div class="panel"><div><div class="label" id="panelLabel"></div><div class="total cond" id="panelTotal">R$ 0,00</div></div>
+<p style="max-width:340px;margin:0">Fala pra lista igual Alexa, ou o item com preço no mercado — o painel monta sozinho.</p><div id="chartBox" style="width:100%"></div></div>
+<div id="alertsSec"></div><div id="exampleBox"></div></section>
+
+<section id="cards"><h2 class="cond">Cards de mercado</h2><p class="sub">Um card por item, com último preço e histórico ao lado.</p>
+<div class="row"><input id="search" placeholder="Buscar item…"><select id="sort" style="width:auto"><option value="recent">Mais recentes</option><option value="bought">Mais comprados</option><option value="price">Maior preço</option><option value="name">Nome A–Z</option></select></div>
+<div id="cardsBox" class="grid" style="margin-top:12px"></div></section>
+
+<section id="compras"><h2 class="cond">Compras</h2><p class="sub">Cada ida ao mercado, com logo, itens e total.</p><div id="purchasesBox"></div></section>
+
+<details class="card"><summary class="cond">Adicionar na mão (reserva)</summary>
+<div class="form">
+<label>Item<input id="mName" placeholder="Leite"></label>
+<label>Preço (R$)<input id="mPrice" inputmode="decimal" placeholder="6,49"></label>
+<label>Marca<input id="mBrand"></label>
+<label>Qtd.<span class="step"><button type="button" id="mMinus">−</button><strong id="mQty">1</strong><button type="button" id="mPlus">+</button></span></label>
+<label>Mercado<input id="mMarket" list="markets" placeholder="Mundial"><datalist id="markets"><option>Assaí</option><option>Mundial</option></datalist></label>
+<label>Data<input id="mDate" type="date"></label>
+<button class="primary wide" id="mSave">Gravar item</button></div>
+<p class="meta" id="mTotal"></p></details>
+
+<p class="note">Versão Netlify do Cards de Mercado — os dados ficam salvos neste navegador (localStorage), sem sincronizar com o Muse. Áudio e leitura da notinha por agente só funcionam na versão do Muse.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toISOString().slice(0,10);
+let S=JSON.parse(localStorage.getItem('cardsMercadoNetlify')||'null')||{ticketCents:120000,baselineCents:0,list:[],purchases:[],dismissed:{},hideExample:false};
+let mode='list',who='',mQty=1,lastAlert=null;
+const save=()=>localStorage.setItem('cardsMercadoNetlify',JSON.stringify(S));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dBR=d=>d?d.split('-').reverse().join('/'):'';
+function allItems(){return S.purchases.flatMap(p=>p.items.map(i=>({...i,date:p.date,market:p.market,who:p.who})))}
+function products(){const m={};for(const i of allItems()){const k=norm(i.name);(m[k]??={name:i.name,brand:i.brand||'',history:[]}).history.push(i)}
+ for(const p of Object.values(m)){p.history.sort((a,b)=>b.date.localeCompare(a.date));p.last=p.history[0];p.times=p.history.length}return Object.values(m)}
+function accumulated(){return Math.max(0,allItems().reduce((a,i)=>a+i.qty*i.priceCents,0)-S.baselineCents)}
+function priceAlertFor(name,priceCents,date){const d=new Date(date+'T12:00');d.setMonth(d.getMonth()-1);const prevKey=d.toISOString().slice(0,7);
+ const prev=allItems().filter(i=>norm(i.name)===norm(name)&&i.date.slice(0,7)===prevKey).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(prev&&priceCents>=prev.priceCents*1.15)return{name,oldCents:prev.priceCents,oldDate:prev.date,newCents:priceCents,pct:Math.round((priceCents/prev.priceCents-1)*100)};return null}
+function monthAlerts(){const mk=today().slice(0,7),out=[];
+ for(const i of allItems().filter(x=>x.date.slice(0,7)===mk)){const a=priceAlertFor(i.name,i.priceCents,i.date);if(a&&!out.some(x=>norm(x.name)===norm(a.name)))out.push({...a,newDate:i.date})}return out}
+function addToList(name,qty=1){const ex=S.list.find(i=>norm(i.name)===norm(name)&&!i.checked);
+ if(ex)ex.qty+=qty;else S.list.push({id:Date.now()+Math.random(),name,qty,checked:false,who});save();render()}
+function addPurchaseItem(name,priceCents,qty=1,brand='',market='Mundial',date=today()){
+ lastAlert=priceAlertFor(name,priceCents,date);
+ let p=S.purchases.find(x=>x.date===date&&x.market===market&&x.who===who);
+ if(!p){p={id:Date.now()+Math.random(),date,market,who,items:[]};S.purchases.push(p)}
+ p.items.push({name,brand,qty,priceCents});
+ const li=S.list.find(i=>norm(i.name)===norm(name)&&!i.checked);if(li)li.checked=true;
+ save();render()}
+function suggestions(){const mk=today().slice(0,7),out=[];
+ for(const p of products()){const months=new Set(p.history.map(h=>h.date.slice(0,7)));
+  if(months.size>=2&&!months.has(mk)&&!S.list.some(i=>norm(i.name)===norm(p.name))&&!(S.dismissed[norm(p.name)]>Date.now()))
+   out.push({name:p.name,months:months.size,last:p.last,qty:p.history[0].qty})}return out}
+function render(){
+ const acc=accumulated(),pct=S.ticketCents?Math.round(acc/S.ticketCents*100):0;
+ $('ticketVal').textContent=fmt(S.ticketCents);$('accVal').textContent=fmt(acc);
+ $('barFill').style.width=Math.min(100,pct)+'%';$('barFill').style.background=pct>100?'var(--price)':pct>=80?'#d97706':'var(--accent)';
+ $('ticketBox').className='ticket'+(pct>100?' over':pct>=80?' warn':'');
+ $('ticketMsg').textContent=acc>S.ticketCents?`Estourou o ticket em ${fmt(acc-S.ticketCents)} (${pct}% usado).`:`Faltam ${fmt(S.ticketCents-acc)} pro limite do ticket (${pct}% usado).`;
+ $('resetAcc').disabled=!acc;
+ // lista
+ const falta=S.list.filter(i=>!i.checked),pegos=S.list.filter(i=>i.checked),prods=products();
+ $('listBadge').innerHTML=S.list.length?(falta.length?`<span class="badge">Falta pegar: ${falta.length}</span>`:'<span class="badge green">Tudo pego ✓</span>'):'';
+ $('listBox').innerHTML=S.list.length?S.list.map(i=>{const p=prods.find(x=>norm(x.name)===norm(i.name));
+  return`<div class="item ${i.checked?'done':''}"><button class="check" data-check="${i.id}">${i.checked?'✓':''}</button>
+  <div class="thumb">${esc(i.name[0]||'?').toUpperCase()}</div><div class="grow"><div class="name">${esc(i.name)}${i.checked?' ✓ já peguei':''}</div>
+  <div class="meta">${p?`última vez ${fmt(p.last.priceCents)} · ${dBR(p.last.date)}`:'sem preço ainda'}${i.who?' · pediu: '+esc(i.who):''}</div></div>
+  <span class="step"><button data-dec="${i.id}">−</button><strong>${i.qty}</strong><button data-inc="${i.id}">+</button></span>
+  <button class="x" data-del="${i.id}" title="Tirar da lista">×</button></div>`}).join('')
+  :'<div class="card">Lista vazia. Acabou alguma coisa em casa? Aperta <strong>Falar pra lista</strong> e fala o item — igual Alexa.</div>';
+ const est=falta.reduce((a,i)=>{const p=prods.find(x=>norm(x.name)===norm(i.name));return a+(p?p.last.priceCents*i.qty:0)},0);
+ $('estimate').textContent=est?`Estimativa do que falta, pelos últimos preços: ${fmt(est)}`:'';
+ $('clearChecked').hidden=!pegos.length;$('clearChecked').textContent=`Limpar os já pegos (${pegos.length})`;
+ // sugestões
+ const sugg=suggestions();$('suggSec').hidden=!sugg.length;
+ $('suggBox').innerHTML=sugg.map(s=>`<div class="card sugg"><div class="name">${s.qty>1?s.qty+'× ':''}${esc(s.name)}</div>
+  <div class="meta">comprado em ${s.months} meses · última vez ${dBR(s.last.date)} · ${fmt(s.last.priceCents)}</div>
+  <p><button class="primary" data-sugg="${esc(s.name)}" data-qty="${s.qty}">Põe na lista</button>
+  <button data-dismiss="${esc(s.name)}" style="background:var(--alt)">Ainda tenho</button></p></div>`).join('');
+ // resumo
+ const mk=today().slice(0,7),monthName=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const spend=allItems().filter(i=>i.date.slice(0,7)===mk).reduce((a,i)=>a+i.qty*i.priceCents,0);
+ const prevD=new Date();prevD.setMonth(prevD.getMonth()-1);const pk=prevD.toISOString().slice(0,7);
+ const prevSpend=allItems().filter(i=>i.date.slice(0,7)===pk).reduce((a,i)=>a+i.qty*i.priceCents,0);
+ const alerts=monthAlerts();
+ $('monthSub').textContent=`Como tá ${monthName} até agora.`;
+ $('kSpend').textContent=fmt(spend);$('kSpendSub').textContent=prevSpend?`mês passado: ${fmt(prevSpend)}`:'sem mês passado pra comparar';
+ $('kMissing').textContent=falta.length;$('kMissingSub').textContent=`${pegos.length} já pegos na lista`;
+ $('kPurchases').textContent=S.purchases.filter(p=>p.date.slice(0,7)===mk).length;
+ $('kCardsSub').textContent=`${prods.length} cards de itens conhecidos`;
+ $('kAlerts').textContent=alerts.length;
+ $('panelLabel').textContent=('Mercado em '+monthName).toUpperCase();$('panelTotal').textContent=fmt(spend);
+ const months={};for(const i of allItems())months[i.date.slice(0,7)]=(months[i.date.slice(0,7)]||0)+i.qty*i.priceCents;
+ const mKeys=Object.keys(months).sort();
+ $('chartBox').innerHTML=mKeys.length>=2?`<div class="chart">${mKeys.map(k=>`<div class="${k===mk?'cur':''}"><i style="height:${Math.max(6,months[k]/Math.max(...Object.values(months))*110)}px"></i>${k.slice(5)}/${k.slice(2,4)}<br>${fmt(months[k])}</div>`).join('')}</div>`:'';
+ $('alertBox').innerHTML=lastAlert?`<div class="alert"><button id="closeAlert">Fechar</button><strong>⚠ Preço subiu muito</strong><br>${esc(lastAlert.name)} subiu ${lastAlert.pct}%: era ${fmt(lastAlert.oldCents)} em ${dBR(lastAlert.oldDate)}, agora ${fmt(lastAlert.newCents)}.</div>`:'';
+ if(lastAlert)$('closeAlert').onclick=()=>{lastAlert=null;render()};
+ $('alertsSec').innerHTML=alerts.length?`<h2 class="cond" style="margin-top:22px">Alertas de preço <span class="badge red">${alerts.length} altas</span></h2>
+  <p class="sub">Subiram 15% ou mais em relação ao mês passado.</p>`+alerts.map(a=>`<div class="item" style="outline:2px solid var(--price)"><div class="grow"><div class="name">${esc(a.name)}</div>
+  <div class="meta">${fmt(a.oldCents)} em ${dBR(a.oldDate)} → ${fmt(a.newCents)} em ${dBR(a.newDate)}</div></div><span class="badge red">▲ ${a.pct}%</span></div>`).join(''):'';
+ $('exampleBox').innerHTML=(!prods.length&&!S.hideExample)?`<div class="card example"><div class="coffee">CAFÉ<br>PILÃO<br><small>500g</small></div>
+  <div class="grow"><span class="badge">EXEMPLO</span><div class="name" style="font-size:1.3rem">Café Pilão Cafeteria Especialidades 500g</div>
+  <div class="price cond">R$ 33,98</div><div class="meta">Supermercados Mundial (RJ) · folheto válido até 31/12/2026 · preço pesquisado em 30/12/2026.
+  <a href="https://brcatalogos.com.br/supermercados-mundial/ofertas-rj-rio-de-janeiro" target="_blank" rel="noopener">Ver folheto (fonte)</a></div>
+  <p class="meta">Preço real de referência, só pra mostrar como fica o card — não entra nas tuas contas.</p>
+  <button class="smallbtn" id="hideEx" style="background:var(--alt)">Esconder exemplo</button></div></div>`:'';
+ if($('hideEx'))$('hideEx').onclick=()=>{S.hideExample=true;save();render()};
+ // cards
+ let list=prods.filter(p=>norm(p.name).includes(norm($('search').value)));
+ const sort=$('sort').value;
+ list.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='price'?b.last.priceCents-a.last.priceCents:sort==='bought'?b.times-a.times:b.last.date.localeCompare(a.last.date));
+ $('cardsBox').innerHTML=list.length?list.map(p=>{const prev=p.history[1],diff=prev?Math.round((p.last.priceCents/prev.priceCents-1)*100):null;
+  return`<div class="card pcard"><div class="photo">${esc(p.name[0]||'?').toUpperCase()}</div>
+  ${p.times>1?`<span class="badge">${p.times}× comprado</span>`:''}<div class="name" style="font-size:1.25rem">${esc(p.name)}</div>
+  <div class="meta">${esc(p.brand||'')}</div><div class="price cond" style="font-size:1.9rem">${fmt(p.last.priceCents)}
+  ${diff!==null&&diff!==0?`<small style="color:${diff>0?'var(--price)':'var(--accent)'}">${diff>0?'▲':'▼'} ${Math.abs(diff)}% vs. anterior</small>`:''}</div>
+  <div class="meta">Última vez: ${dBR(p.last.date)} · ${esc(p.last.market)}</div>
+  <div class="hist"><div class="label">HISTÓRICO</div>${p.history.slice(0,4).map(h=>`<div><span>${dBR(h.date)} · ${esc(h.market)}${h.who?' · '+esc(h.who):''} · ${h.qty}×</span><strong>${fmt(h.priceCents)}</strong></div>`).join('')}</div></div>`}).join('')
+  :'<div class="card">Nenhum card ainda. Grava um item com preço que o card nasce aqui.</div>';
+ // compras
+ $('purchasesBox').innerHTML=S.purchases.length?[...S.purchases].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+  const total=p.items.reduce((a,i)=>a+i.qty*i.priceCents,0);
+  return`<details class="card" style="margin:8px 0"><summary style="font-size:1.15rem"><span class="logo">${esc(p.market)}</span>
+  ${dBR(p.date)} · ${p.items.length} itens ${p.who?'· '+esc(p.who):''} — <span style="color:var(--price)">${fmt(total)}</span></summary>
+  ${p.items.map(i=>`<div class="item"><div class="thumb">${esc(i.name[0]||'?').toUpperCase()}</div><div class="grow"><div class="name">${esc(i.name)}</div>
+  <div class="meta">${i.qty}× ${fmt(i.priceCents)}</div></div><strong>${fmt(i.qty*i.priceCents)}</strong></div>`).join('')}</details>`}).join('')
+  :`<div class="card"><div class="name">Nenhuma compra ainda</div><p class="meta">Em casa, fala pra lista igual Alexa. No mercado, fala o item com preço ou manda a foto da notinha — o item pego ganha check verde e o card nasce com foto e histórico.</p></div>`;
+ document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{const i=S.list.find(x=>x.id==b.dataset.check);i.checked=!i.checked;save();render()});
+ document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{S.list.find(x=>x.id==b.dataset.inc).qty++;save();render()});
+ document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const i=S.list.find(x=>x.id==b.dataset.dec);i.qty=Math.max(1,i.qty-1);save();render()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.list=S.list.filter(x=>x.id!=b.dataset.del);save();render()});
+ document.querySelectorAll('[data-sugg]').forEach(b=>b.onclick=()=>addToList(b.dataset.sugg,+b.dataset.qty));
+ document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{S.dismissed[norm(b.dataset.dismiss)]=Date.now()+30*864e5;save();render()});
+}
+$('editTicket').onclick=()=>{const v=prompt('Valor fixo do ticket (R$):',(S.ticketCents/100).toFixed(2).replace('.',','));
+ if(v){const c=Math.round(parseFloat(v.replace(/\./g,'').replace(',','.'))*100);if(c>0){S.ticketCents=c;save();render()}}};
+$('resetAcc').onclick=()=>{S.baselineCents=allItems().reduce((a,i)=>a+i.qty*i.priceCents,0);save();render()};
+function setMode(m){mode=m;$('modeList').classList.toggle('on',m==='list');$('modeBuy').classList.toggle('on',m==='buy');
+ $('voiceLabel').textContent=m==='list'?'Falar pra lista':'Falar item';
+ $('voiceSub').textContent=m==='list'?'“adiciona leite, ovos e café”':'item, quantidade e preço — entra sozinho';
+ $('whoLabel').textContent=m==='list'?'Quem pediu:':'Quem tá comprando:'}
+$('modeList').onclick=()=>setMode('list');$('modeBuy').onclick=()=>setMode('buy');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{who=c.dataset.who;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
+$('addList').onclick=()=>{const v=$('listInput').value.trim();if(v){addToList(v);$('listInput').value=''}};
+$('listInput').onkeydown=e=>{if(e.key==='Enter')$('addList').click()};
+$('clearChecked').onclick=()=>{S.list=S.list.filter(i=>!i.checked);save();render()};
+$('search').oninput=render;$('sort').onchange=render;
+$('photoBtn').onclick=()=>$('photoInput').click();
+$('photoInput').onchange=()=>{if($('photoInput').files[0])alert('Foto recebida nesta versão Netlify, mas a leitura automática da notinha só funciona no Muse. Aqui, grava os itens em “Adicionar na mão”.')};
+function parseSpeech(t){
+ if(mode==='list'){const clean=t.replace(/adiciona|adicionar|bota|põe|poe|na lista|acabou o|acabou a/gi,'');
+  clean.split(/,| e /).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^(\d+)\s+(.+)/);addToList(m?m[2]:s,m?+m[1]:1)});return}
+ const m=t.match(/(.+?)(?:por|a)?\s*(\d+(?:[.,]\d{1,2})?)\s*(?:reais)?$/i);
+ if(m){const name=m[1].replace(/peguei|comprei/gi,'').trim();addPurchaseItem(name,Math.round(parseFloat(m[2].replace(',','.'))*100))}
+ else alert('Não peguei o preço. Fala tipo: “leite, seis e quarenta e nove” — ou grava na mão aqui embaixo.')}
+$('voiceBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){const t=prompt(mode==='list'?'Fala aí (digita): adiciona leite, ovos e café':'Fala aí (digita): leite 6,49');if(t)parseSpeech(t);return}
+ const r=new SR();r.lang='pt-BR';$('voiceLabel').textContent='Ouvindo…';
+ r.onresult=e=>parseSpeech(e.results[0][0].transcript);r.onend=()=>setMode(mode);r.onerror=()=>setMode(mode);r.start()};
+$('mDate').value=today();
+const updM=()=>{$('mQty').textContent=mQty;const p=parseFloat(($('mPrice').value||'0').replace(',','.'))||0;
+ $('mTotal').textContent=p?`Total do item: ${fmt(Math.round(p*100)*mQty)}`:''};
+$('mMinus').onclick=()=>{mQty=Math.max(1,mQty-1);updM()};$('mPlus').onclick=()=>{mQty++;updM()};$('mPrice').oninput=updM;
+$('mSave').onclick=()=>{const name=$('mName').value.trim(),p=parseFloat(($('mPrice').value||'').replace(',','.'));
+ if(!name||!(p>0)){alert('Preenche item e preço.');return}
+ addPurchaseItem(name,Math.round(p*100),mQty,$('mBrand').value.trim(),$('mMarket').value.trim()||'Mundial',$('mDate').value||today());
+ $('mName').value=$('mPrice').value=$('mBrand').value='';mQty=1;updM()};
+render();
+</script></body></html>
