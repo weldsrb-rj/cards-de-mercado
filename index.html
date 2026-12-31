@@ -58,7 +58,7 @@ details{margin-top:26px}summary{font-size:1.5rem;font-weight:700;cursor:pointer}
 .logo{display:inline-grid;place-items:center;min-width:72px;height:44px;padding:0 10px;background:#fff;color:#0b6e4f;border:1px solid var(--border);border-radius:8px;font-weight:900}
 </style></head><body><main>
 <div class="ticket" id="ticketBox"><div class="tgrid">
-<div><div class="label">TICKET FIXO</div><div class="big cond" id="ticketVal">R$ 1.200,00</div><button class="smallbtn" id="editTicket">Editar ticket</button></div>
+<div><div class="label">TICKET FIXO</div><div class="big cond" id="ticketVal">R$ 0,00</div><button class="smallbtn" id="editTicket">Editar ticket</button></div>
 <div class="tright"><div class="label">ACUMULADO ↑</div><div class="big cond" id="accVal">R$ 0,00</div><button class="smallbtn" id="resetAcc">Zerar acumulado</button></div></div>
 <div class="bar"><i id="barFill"></i></div><strong id="ticketMsg"></strong></div>
 
@@ -114,7 +114,7 @@ details{margin-top:26px}summary{font-size:1.5rem;font-weight:700;cursor:pointer}
 <script>
 const $=id=>document.getElementById(id), fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Date().toISOString().slice(0,10);
-let S=JSON.parse(localStorage.getItem('cardsMercadoNetlify')||'null')||{ticketCents:120000,baselineCents:0,list:[],purchases:[],dismissed:{},hideExample:false};
+let S=JSON.parse(localStorage.getItem('cardsMercadoNetlify')||'null')||{ticketCents:0,baselineCents:0,list:[],purchases:[],dismissed:{},hideExample:false};
 let mode='list',who='',mQty=1,lastAlert=null;
 const save=()=>localStorage.setItem('cardsMercadoNetlify',JSON.stringify(S));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -147,7 +147,7 @@ function render(){
  $('ticketVal').textContent=fmt(S.ticketCents);$('accVal').textContent=fmt(acc);
  $('barFill').style.width=Math.min(100,pct)+'%';$('barFill').style.background=pct>100?'var(--price)':pct>=80?'#d97706':'var(--accent)';
  $('ticketBox').className='ticket'+(pct>100?' over':pct>=80?' warn':'');
- $('ticketMsg').textContent=acc>S.ticketCents?`Estourou o ticket em ${fmt(acc-S.ticketCents)} (${pct}% usado).`:`Faltam ${fmt(S.ticketCents-acc)} pro limite do ticket (${pct}% usado).`;
+ $('ticketMsg').textContent=acc>S.ticketCents?`Estourou o ticket em ${fmt(acc-S.ticketCents)} (${pct}% usado).`:S.ticketCents?`Faltam ${fmt(S.ticketCents-acc)} pro limite do ticket (${pct}% usado).`:'Ticket zerado — edita e põe o valor real.';
  $('resetAcc').disabled=!acc;
  // lista
  const falta=S.list.filter(i=>!i.checked),pegos=S.list.filter(i=>i.checked),prods=products();
@@ -224,7 +224,7 @@ function render(){
  document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{S.dismissed[norm(b.dataset.dismiss)]=Date.now()+30*864e5;save();render()});
 }
 $('editTicket').onclick=()=>{const v=prompt('Valor fixo do ticket (R$):',(S.ticketCents/100).toFixed(2).replace('.',','));
- if(v){const c=Math.round(parseFloat(v.replace(/\./g,'').replace(',','.'))*100);if(c>0){S.ticketCents=c;save();render()}}};
+ if(v){const c=Math.round(parseFloat(v.replace(/\./g,'').replace(',','.'))*100);if(c>=0){S.ticketCents=c;save();render()}}};
 $('resetAcc').onclick=()=>{S.baselineCents=allItems().reduce((a,i)=>a+i.qty*i.priceCents,0);save();render()};
 function setMode(m){mode=m;$('modeList').classList.toggle('on',m==='list');$('modeBuy').classList.toggle('on',m==='buy');
  $('voiceLabel').textContent=m==='list'?'Falar pra lista':'Falar item';
